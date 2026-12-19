@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Catálogo de Técnicas de Jiu-Jitsu</title>
+<style>
+:root{--bg:#f4f6f8;--card:#fff;--ink:#17212b;--muted:#667085;--line:#e4e7ec;--accent:#172f4d;--accent2:#e9eff6;--red:#d92d20}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+header{background:linear-gradient(135deg,#13283f,#294d70);color:#fff;padding:30px 18px}
+.wrap{max-width:1120px;margin:auto;padding:0 16px}h1{margin:0 0 6px;font-size:clamp(25px,4vw,36px)}header p{margin:0;color:#d8e4ef}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin:20px 0}.toolbar input,.toolbar select,.toolbar button,.addform input,.addform select,.addform button{font:inherit;border:1px solid var(--line);border-radius:10px;padding:11px 13px;background:#fff;color:var(--ink)}
+.toolbar input{flex:1;min-width:220px}.toolbar select{min-width:190px}.toolbar button,.addform button{background:var(--accent);color:#fff;border-color:var(--accent);cursor:pointer}
+.stats{color:var(--muted);font-size:14px;margin:0 0 16px}
+section{margin:24px 0}h2{font-size:20px;margin:0 0 12px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:15px;box-shadow:0 2px 7px #1018280a;min-width:0}
+.card h3{font-size:16px;margin:0 0 10px}.tag{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:700}
+.player{position:relative;width:100%;aspect-ratio:16/9;background:#101828;border-radius:10px;overflow:hidden;margin:10px 0}
+.player iframe{width:100%;height:100%;border:0}.empty{display:grid;place-items:center;height:100%;color:#fff;text-align:center;padding:12px}
+.links{display:flex;gap:8px;flex-wrap:wrap}.links a{font-size:13px;color:#164b7a;text-decoration:none;background:var(--accent2);padding:7px 10px;border-radius:8px}.links a:hover{text-decoration:underline}
+.note{font-size:13px;color:var(--muted);margin-top:8px}.addbox{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;margin:26px 0}.addbox h2{border:0;padding:0}.addform{display:grid;grid-template-columns:1.2fr 1fr 2fr auto;gap:9px}.addform input,.addform select{min-width:0}.footer{color:var(--muted);font-size:12px;padding:20px 0 40px}
+.hidden{display:none!important}
+@media(max-width:700px){.addform{grid-template-columns:1fr}.toolbar select{flex:1}.wrap{padding:0 12px}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><h1>Catálogo de Técnicas de Jiu-Jitsu</h1><p>Biblioteca de posições e vídeos — assista aos vídeos diretamente nos players abaixo, sem sair do catálogo.</p></div></header>
+<main class="wrap">
+<div class="toolbar">
+<input id="search" type="search" placeholder="Buscar técnica..." aria-label="Buscar técnica">
+<select id="category"><option value="">Todas as categorias</option></select>
+<button id="expand" type="button">Recolher vídeos</button>
+</div>
+<p class="stats" id="stats"></p>
+<div id="catalog"></div>
+<div class="addbox">
+<h2>＋ Adicionar uma técnica</h2>
+<p class="note">Informe o nome, a categoria e o link do YouTube. A nova técnica fica salva neste navegador.</p>
+<form class="addform" id="addForm">
+<input id="newName" placeholder="Nome da posição" required>
+<select id="newCategory" required></select>
+<input id="newUrl" type="url" placeholder="https://www.youtube.com/watch?v=..." required>
+<button type="submit">Adicionar</button>
+</form>
+<p class="note">Dica: se o vídeo não puder ser incorporado pelo autor, use o botão “Abrir no YouTube”.</p>
+</div>
+<div class="footer">Arquivo HTML independente. As técnicas adicionadas ficam no armazenamento local deste navegador; exporte ou mantenha uma cópia deste arquivo para backup.</div>
+</main>
+<script>
+const initial = [
+["Chamada de guarda aberta","Guarda e movimentação","https://www.youtube.com/watch?v=IgYsjw75Dos"],
+["Fuga de quadril bate e volta","Guarda e movimentação","https://www.youtube.com/watch?v=T5CiDcTKr0Q"],
+["Chamar na meia-guarda","Guarda e movimentação","https://www.youtube.com/watch?v=HZ9P2EI2avc"],
+["Defesa de segurada no ombro","Defesa pessoal","https://www.youtube.com/watch?v=RZEBIfNSf4k"],
+["Defesa de segurada no gogó","Defesa pessoal","https://www.youtube.com/watch?v=c6nFbBIRLrQ"],
+["Defesa de segurada no gogó na parede","Defesa pessoal","https://www.youtube.com/watch?v=jnoEA0p5ktc"],
+["Saída do abraço de urso pela frente","Defesa pessoal","https://www.youtube.com/watch?v=Eyn0I2If-dE&t=61s"],
+["Saída do abraço de urso pelas costas sem mãos/braços presos (laça a perna + kimura + comando de voz)","Defesa pessoal","https://www.youtube.com/watch?v=E3Pd6moqfgo&t=3s"],
+["Saída do abraço de urso pelas costas com braços presos (cadeirinha)","Defesa pessoal","https://www.youtube.com/watch?v=KbKx-bqQ5Wk&t=4s"],
+["Saída da gravata de lado","Defesa pessoal","https://www.youtube.com/watch?v=mUhEmT3vRGQ"],
+["Defesa da guilhotina com braço e sem braço","Defesa pessoal",""],
+["Saída da gravata no chão — vídeo do Benício","Defesa pessoal","https://www.youtube.com/watch?v=Bzy2RRPt2kQ&t=12s"],
+["Defesa do double leg — vídeo do Benício","Defesa pessoal","https://www.youtube.com/watch?v=-Q8Eg1eLmSM&t=45s"],
+["Defesa do single leg — vídeo do Benício","Defesa pessoal","https://www.youtube.com/watch?v=v7g3e5IER0Y&t=1s"],
+["Levantada técnica com pisão","Defesa pessoal","https://www.youtube.com/watch?v=BgeIsuQkojg"],
+["Defesa do mata-leão em pé","Defesa pessoal","https://www.youtube.com/watch?v=hl-hBer0BaE"],
+["Defesa do mata-leão deitado","Defesa pessoal","https://www.youtube.com/shorts/ekpDB2oZqIU"],
+["Defesa do mata-leão quando puxado para trás — vídeo do Benício","Defesa pessoal",""],
+["Saída do pisão frontal indo para as costas e derrubando — vídeo do Benício","Defesa pessoal",""],
+["Saída do puxão de cabelo","Defesa pessoal","https://www.youtube.com/shorts/FmAVncqqbO4"],
+["Saída do puxão de cabelo — vídeo 2","Defesa pessoal","https://www.youtube.com/watch?v=a_HqB38FNeI"],
+["Pisão","Defesa pessoal","https://www.youtube.com/watch?v=s0Pb-xB7oSI&t=7s"],
+["Defesa da pegada do segurança","Defesa pessoal","https://www.youtube.com/shorts/Yrb8sNu6ilY"],
+["Levantada técnica da guarda fechada","Defesa pessoal","https://www.youtube.com/watch?v=5Cixadsv_QI"],
+["Defesa de soco: jab para o lado e entrada no katagatame","Defesa pessoal",""],
+["Defesa de soco: mata-cobra, antecipação e queda","Defesa pessoal",""],
+["Double Leg","Quedas","http://youtube.com/watch?v=WE1LB_HHvzg&t=1s"],
+["Single Leg","Quedas","https://www.youtube.com/watch?v=Wqelqallo-w&t=10s"],
+["Cinturada","Quedas","https://www.youtube.com/watch?v=AnPmu9VHVJM&t=2s"],
+["Uchi-Mata","Quedas","https://www.youtube.com/watch?v=P6PIE3wFmS8&t=56s"],
+["Uki-Waza","Quedas","https://www.youtube.com/watch?v=kDrYcydb6kU&t=1s"],
+["Tsurikomi-Goshi","Quedas","https://www.youtube.com/watch?v=4HJumX7ArOI"],
+["De-Ashi-Barai","Quedas","https://www.youtube.com/watch?v=4BUUvqxi_Kk"],
+["Pegada e conquista das costas — da guarda fechada","Ataques das costas","https://www.youtube.com/watch?v=0EXD_DXYO2c&t=1s"],
+["Pegada e conquista das costas — dos 100 kg","Ataques das costas","https://www.youtube.com/watch?v=566RN_Av2_4&t=5s"],
+["Estrangulamento cruzado das costas","Ataques das costas","https://www.youtube.com/watch?v=wiR5Ox0B3HM"],
+["Estrangulamento esgrimando o braço","Ataques das costas","https://www.youtube.com/watch?v=OuqCRbnLVc0"],
+["Mata-leão","Ataques das costas","https://www.youtube.com/watch?v=yCNOU7y_1QI"],
+["Arco e flecha","Ataques das costas","https://www.youtube.com/watch?v=PBsr_09_vlQ"],
+["Chave de pé reta","Ataques passando a guarda","https://www.youtube.com/watch?v=hKtwVAP2W0c&t=118s"],
+["Estrangulamento cruzado na guarda fechada","Ataques da guarda","https://www.youtube.com/watch?v=wu2cnRtRC-4"],
+["Triângulo na guarda fechada / guarda aranha","Ataques da guarda","https://www.youtube.com/shorts/JDPKb6hdc6U"],
+["Triângulo — vídeo 2","Ataques da guarda","https://www.youtube.com/watch?v=GFTLLI8VX8Y"],
+["Arm Lock","Ataques da guarda","https://www.youtube.com/watch?v=09tENwOsLzM"],
+["Kimura","Ataques da guarda","https://www.youtube.com/watch?v=fz6u7qcfu5I"],
+["Omoplata","Ataques da guarda","https://www.youtube.com/watch?v=TYSaAGiAP6k"],
+["Omoplata — explicação detalhada","Ataques da guarda","https://www.youtube.com/watch?v=yYMihbfBFCA"],
+["Os quatro ataques do 100 quilos","Ataques do 100 quilos","https://www.youtube.com/watch?v=ORiqIqadpvI"],
+["Americana do 100 quilos — posição 1","Ataques do 100 quilos","https://www.youtube.com/watch?v=YPUgEGcu2ic&t=10s"],
+["Kimura do 100 quilos — posições 1 e 4","Ataques do 100 quilos","https://www.youtube.com/watch?v=ntHPPpzORyE&t=2s"],
+["Kimura do 100 quilos — vídeo 2","Ataques do 100 quilos","https://www.youtube.com/watch?v=FWTbvYZmX6k"],
+["Katagatame","Ataques do 100 quilos","https://www.youtube.com/watch?v=6mk3hHi_uS4&t=2s"],
+["Katagatame — vídeo 2","Ataques do 100 quilos","https://www.youtube.com/watch?v=9hd0KZc4qME&t=14s"],
+["Joelho na barriga","Ataques do 100 quilos",""],
+["Catraca","Ataques do 100 quilos","https://www.youtube.com/watch?v=4u-9PE6CsxQ"],
+["Transição para a montada a partir do 100 quilos — posições 1 e 3","Ataques da montada","https://www.youtube.com/watch?v=QtkwLCi1JzE&t=4s"],
+["Americana","Ataques da montada","https://www.youtube.com/watch?v=iMgqqUDShLY&t=1s"],
+["Estrangulamento cruzado","Ataques da montada","https://www.youtube.com/watch?v=lgM3KQbHOcc&t=1s"],
+["Arm Lock","Ataques da montada","https://www.youtube.com/watch?v=n88zGHIuHlc&t=75s"],
+["Ezequiel","Ataques da montada","https://www.youtube.com/watch?v=J0zBDY6L1dE&t=1s"],
+["Transição da montada para as costas","Ataques da montada","https://www.youtube.com/watch?v=k9dSUsEx434&t=2s"],
+["Duas passagens de meia-guarda — vídeo 1","Meia-guarda","https://www.youtube.com/watch?v=4oFbK_BVldE&t=17s"],
+["Duas passagens de meia-guarda — vídeo 2","Meia-guarda","https://www.youtube.com/watch?v=Wf-RFCN24a8&t=2s"],
+["Raspagem de meia-guarda — vídeo 1","Meia-guarda","https://www.youtube.com/watch?v=WQkLAcEVmos&t=83s"],
+["Raspagem de meia-guarda — vídeo 2","Meia-guarda","https://www.youtube.com/watch?v=1H-BqGYXVas&t=47s"],
+["Raspagem de meia-guarda — vídeo 3","Meia-guarda","https://www.youtube.com/watch?v=TBBkDI75OEI&t=48s"],
+["Raspagem de meia-guarda — vídeo 4","Meia-guarda","https://www.youtube.com/watch?v=Cqh9_KkYI-0&t=45s"],
+["Raspagem de meia-guarda — vídeo 5","Meia-guarda","https://www.youtube.com/watch?v=VXkJBrW9ib4&t=44s"],
+["Passagem de guarda aberta fechando o cadeado","Passagens de guarda","https://www.youtube.com/watch?v=ltsBC5Aa7Dc&t=13s"],
+["Passagem de guarda aberta toureando","Passagens de guarda","https://www.youtube.com/watch?v=wbpqXE-AK30"],
+["Passagem de guarda fechada com joelho no cóccix","Passagens de guarda","https://www.youtube.com/watch?v=di8Vq1LpsNU&t=1s"],
+["Passagem de guarda fechada em pé","Passagens de guarda","https://www.youtube.com/watch?v=sG5ZxHdz3CI&t=65s"],
+["Tesourinha","Raspagens de guarda","https://www.youtube.com/watch?v=aM3eZksFtPA&t=13s"],
+["Raspagem segurando o calcanhar","Raspagens de guarda","https://www.youtube.com/watch?v=mMivtpCBsIQ"],
+["Raspagem de gancho segurando a faixa","Raspagens de guarda","https://www.youtube.com/watch?v=Q1CmS1KkfjU&t=10s"],
+["Tripé","Raspagens de guarda","https://www.youtube.com/watch?v=-WWti34B768&t=105s"],
+["Raspagem da Kimura","Raspagens de guarda","https://www.youtube.com/watch?v=-V2800bNZMw&t=12s"],
+["Raspagem partindo dos quatro apoios","Raspagens de guarda","https://www.youtube.com/watch?v=jv13AjqSrek"],
+["Raspagem galega","Raspagens de guarda","https://www.youtube.com/watch?v=3GW8mr3FJlc&t=7s"],
+["Raspagem da defesa da Kimura","Raspagens de guarda","https://www.youtube.com/watch?v=Q685KX2DWbY&t=12s"],
+["Raspagem básica da guarda aranha","Raspagens de guarda","https://www.youtube.com/watch?v=Sbh3BDoGHZE&t=1s"],
+["Saída do triângulo","Escapadas e saídas","https://www.youtube.com/watch?v=WpXqPvbKBHA&t=104s"],
+["Saída do Arm Lock da guarda e da montada","Escapadas e saídas","https://www.youtube.com/watch?v=YF9TyuBuGIg&t=1s"],
+["Reposição de guarda do 100 quilos","Escapadas e saídas","https://www.youtube.com/watch?v=l_kWCU94lbk&t=62s"],
+["Virada para os quatro apoios saindo do 100 quilos","Escapadas e saídas","https://www.youtube.com/watch?v=l_kWCU94lbk&t=15s"],
+["Finalização no pé quando o adversário cruza a perna nas costas","Escapadas e saídas","https://www.youtube.com/watch?v=dQkrMtJ48J4"],
+["Saída da pegada nas costas","Escapadas e saídas","https://www.youtube.com/watch?v=Dc571RzAypc&t=112s"],
+["Saída do amassa-pão indo para o Arm Lock","Escapadas e saídas","https://www.youtube.com/watch?v=Lch5TO0Mh7w&t=1s"],
+["Quatro formas de estourar pegadas","Escapadas e saídas","https://www.youtube.com/watch?v=pV6vTldxuzc&t=137s"],
+["Duas saídas da montada (uma utilizando o Upa)","Escapadas e saídas","https://www.youtube.com/watch?v=saOcQZloJ_I&t=53s"]
+];
+const categories = [...new Set(initial.map(x=>x[1]))];
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function videoId(url){try{const u=new URL(url);if(u.hostname.includes('youtu.be'))return u.pathname.slice(1);if(u.pathname.includes('/shorts/'))return u.pathname.split('/shorts/')[1].split('/')[0];return u.searchParams.get('v')}catch{return null}}
+function startAt(url){try{return new URL(url).searchParams.get('t')||'0'}catch{return '0'}}
+let custom=[];try{custom=JSON.parse(localStorage.getItem('jiujitsuCustom')||'[]')}catch{}
+let expanded=true;
+function all(){return [...initial,...custom]}
+function fillSelects(){const opts=categories.map(c=>`<option>${esc(c)}</option>`).join('');$('#category').innerHTML='<option value="">Todas as categorias</option>'+opts;$('#newCategory').innerHTML=opts+'<option>Nova categoria</option>'}
+function render(){
+ const q=$('#search').value.trim().toLocaleLowerCase('pt-BR'),cat=$('#category').value;
+ const filtered=all().filter(x=>(!cat||x[1]===cat)&&(!q||(x[0]+' '+x[1]).toLocaleLowerCase('pt-BR').includes(q)));
+ $('#stats').textContent=`${filtered.length} técnica(s) exibida(s) · ${all().length} no catálogo`;
+ const groups={};filtered.forEach(x=>(groups[x[1]]??=[]).push(x));
+ $('#catalog').innerHTML=Object.entries(groups).map(([group,items])=>`<section><h2>${esc(group)} <span class="tag">(${items.length})</span></h2><div class="grid">${items.map(x=>{
+ const id=videoId(x[2]),t=startAt(x[2]),embed=id?`https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?start=${encodeURIComponent(t)}&rel=0`:'';
+ return `<article class="card"><div class="tag">${esc(group)}</div><h3>${esc(x[0])}</h3><div class="player ${expanded?'':'hidden'}">${id?`<iframe src="https://www.youtube.com/embed/${encodeURIComponent(id)}?start=${encodeURIComponent(t)}&rel=0" title="${esc(x[0])}" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>`:`<div class="empty">Vídeo ainda não informado</div>`}</div><div class="links">${x[2]?`<a href="${esc(x[2])}" target="_blank" rel="noopener">Abrir no YouTube se o player não carregar ↗</a>`:'<span class="note">Sem link cadastrado</span>'}</div></article>`;
+ }).join('')}</div></section>`).join('')||'<p>Nenhuma técnica encontrada.</p>';
+}
+$('#search').addEventListener('input',render);$('#category').addEventListener('change',render);
+$('#expand').addEventListener('click',()=>{expanded=!expanded;$('#expand').textContent=expanded?'Recolher vídeos':'Mostrar vídeos';render()});
+$('#addForm').addEventListener('submit',e=>{e.preventDefault();const name=$('#newName').value.trim(),cat=$('#newCategory').value,url=$('#newUrl').value.trim();if(!name||!cat||!url)return;const item=[name,cat,url];custom.push(item);localStorage.setItem('jiujitsuCustom',JSON.stringify(custom));if(!categories.includes(cat)){categories.push(cat);fillSelects();$('#category').value=cat}$('#addForm').reset();render()});
+fillSelects();render();
+</script>
+</body>
+</html>
